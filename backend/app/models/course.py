@@ -31,3 +31,4 @@ class Course(Base):
     chapters = relationship("Chapter", back_populates="course", cascade="all, delete-orphan", order_by="Chapter.sort_order")
     enrollments = relationship("Enrollment", back_populates="course", cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="course", cascade="all, delete-orphan")
+    qa_topics = relationship("QATopic", back_populates="course", cascade="all, delete-orphan")

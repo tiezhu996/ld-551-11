@@ -3,6 +3,7 @@ CREATE TYPE course_status AS ENUM ('DRAFT', 'PUBLISHED', 'ARCHIVED');
 CREATE TYPE course_level AS ENUM ('BEGINNER', 'INTERMEDIATE', 'ADVANCED');
 CREATE TYPE lesson_type AS ENUM ('VIDEO', 'TEXT', 'QUIZ');
 CREATE TYPE order_status AS ENUM ('PENDING', 'PAID', 'REFUNDED', 'CANCELLED');
+CREATE TYPE qa_topic_status AS ENUM ('NORMAL', 'PINNED');
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -96,3 +97,35 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_courses_public_search ON courses(status, category, level, created_at);
 CREATE INDEX IF NOT EXISTS idx_lessons_chapter ON lessons(chapter_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_orders_user_status ON orders(user_id, status);
+
+CREATE TABLE IF NOT EXISTS qa_topics (
+  id SERIAL PRIMARY KEY,
+  course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  title VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL,
+  status qa_topic_status NOT NULL DEFAULT 'NORMAL',
+  reply_count INTEGER NOT NULL DEFAULT 0,
+  last_reply_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS qa_replies (
+  id SERIAL PRIMARY KEY,
+  topic_id INTEGER NOT NULL REFERENCES qa_topics(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS qa_read_records (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  topic_id INTEGER NOT NULL REFERENCES qa_topics(id) ON DELETE CASCADE,
+  last_read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_qa_read_user_topic UNIQUE (user_id, topic_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_qa_topics_course ON qa_topics(course_id, status, last_reply_at);
+CREATE INDEX IF NOT EXISTS idx_qa_replies_topic ON qa_replies(topic_id, created_at);

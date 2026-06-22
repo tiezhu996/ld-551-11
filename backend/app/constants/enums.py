@@ -30,3 +30,8 @@ class UserRole(StrEnum):
     STUDENT = "STUDENT"
     INSTRUCTOR = "INSTRUCTOR"
     ADMIN = "ADMIN"
+
+
+class QATopicStatus(StrEnum):
+    NORMAL = "NORMAL"
+    PINNED = "PINNED"

@@ -18,3 +18,6 @@ class User(Base):
     courses = relationship("Course", back_populates="instructor")
     enrollments = relationship("Enrollment", back_populates="user", cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="user", cascade="all, delete-orphan")
+    qa_topics = relationship("QATopic", back_populates="user", cascade="all, delete-orphan")
+    qa_replies = relationship("QAReply", back_populates="user", cascade="all, delete-orphan")
+    qa_read_records = relationship("QAReadRecord", back_populates="user", cascade="all, delete-orphan")

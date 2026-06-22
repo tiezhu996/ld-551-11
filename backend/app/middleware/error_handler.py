@@ -4,7 +4,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.constants.enums import CourseStatus, OrderStatus, UserRole
+from app.constants.enums import CourseStatus, OrderStatus, QATopicStatus, UserRole
 from app.exceptions.auth import AuthException, PermissionDeniedException
 from app.exceptions.course import CourseNotFoundException, CoursePermissionException
 from app.exceptions.payment import InvalidOrderTransitionException, PaymentFailedException
@@ -29,6 +29,7 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                 "course_status": [item.value for item in CourseStatus],
                 "order_status": [item.value for item in OrderStatus],
                 "roles": [item.value for item in UserRole],
+                "qa_topic_status": [item.value for item in QATopicStatus],
             }
             logger.exception("Unhandled error on %s %s", request.method, request.url.path)
             return JSONResponse(status_code=500, content={"code": 500, "message": "服务器错误，请稍后重试", "detail": {"error": str(exc), "enums": enum_hint}})

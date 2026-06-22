@@ -25,6 +25,9 @@
       <el-tab-pane label="介绍">
         <article class="rich-text">{{ course.description }}</article>
       </el-tab-pane>
+      <el-tab-pane label="问答">
+        <QATab :course-id="course.id" :is-enrolled="isEnrolled" />
+      </el-tab-pane>
       <el-tab-pane label="评价">
         <el-empty description="评价模块预留，评分已在课程卡片展示" />
       </el-tab-pane>
@@ -33,11 +36,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import ChapterTree from '@/components/ChapterTree.vue'
+import QATab from '@/components/QATab.vue'
+import { useAuthStore } from '@/stores/authStore'
 import { useCourseStore } from '@/stores/courseStore'
+import { useEnrollmentStore } from '@/stores/enrollmentStore'
 import { useOrderStore } from '@/stores/orderStore'
 import { formatMinutes, formatMoney } from '@/utils/format'
 
@@ -45,8 +51,11 @@ const route = useRoute()
 const router = useRouter()
 const courseStore = useCourseStore()
 const orderStore = useOrderStore()
+const authStore = useAuthStore()
+const enrollmentStore = useEnrollmentStore()
 const course = computed(() => courseStore.currentCourse)
 const chapters = computed(() => courseStore.chapters)
+const isEnrolled = ref(false)
 
 async function buy() {
   if (!course.value) return
@@ -61,7 +70,18 @@ async function buy() {
   router.push(`/learn/${course.value.id}`)
 }
 
-onMounted(() => courseStore.fetchCourse(Number(route.params.id)))
+onMounted(async () => {
+  const id = Number(route.params.id)
+  await courseStore.fetchCourse(id)
+  if (authStore.user) {
+    try {
+      await enrollmentStore.fetchProgress(id)
+      isEnrolled.value = true
+    } catch {
+      isEnrolled.value = false
+    }
+  }
+})
 </script>
 
 <style scoped>
